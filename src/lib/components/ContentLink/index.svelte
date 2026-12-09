@@ -33,7 +33,7 @@
    * directly. This gives you full control over the controller lifecycle and methods like
    * `enableClickToEdit()`, `disableClickToEdit()`, `isClickToEditEnabled()`, and `flashAll()`.
    *
-   * @see https://www.datocms.com/marketplace/plugins/i/datocms-plugin-web-previews
+   * @see https://www.datocms.com/plugins/i/datocms-plugin-web-previews
    * @see https://www.npmjs.com/package/@datocms/content-link
    */
 </script>
