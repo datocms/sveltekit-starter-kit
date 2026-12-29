@@ -11,8 +11,8 @@
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "generate-schema": "dotenv -c -- bash -c 'gql.tada generate schema https://graphql.datocms.com --header \"X-Exclude-Invalid: true\" --header \"Authorization: $PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN\" && gql.tada generate-output'",
-    "generate-cma-types": "dotenv -c -- bash -c 'npx datocms schema:generate src/lib/datocms/cma-types.ts --api-token=$PRIVATE_DATOCMS_CMA_TOKEN'",
+    "generate-schema": "dotenv -c -- bash -c 'gql.tada generate schema https://graphql.datocms.com --header \"X-Exclude-Invalid: true\" --header \"Authorization: $PRIVATE_DATOCMS_READONLY_API_TOKEN\" && gql.tada generate-output'",
+    "generate-cma-types": "dotenv -c -- bash -c 'npx datocms schema:generate src/lib/datocms/cma-types.ts --api-token=$PRIVATE_DATOCMS_READONLY_API_TOKEN'",
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "prepare": "npx simple-git-hooks && npm run generate-schema && npm run generate-cma-types"
@@ -38,8 +38,9 @@
   "dependencies": {
     "@datocms/cda-client": "^0.3.2",
     "@datocms/cma-client": "^6.8.0",
-    "@datocms/svelte": "^4.2.16",
+    "@datocms/svelte": "^4.3.0",
     "@mux/mux-player": "^3.14.0",
+    "datocms-listen": "^1.1.0",
     "datocms-structured-text-to-plain-text": "^6.0.0",
     "datocms-structured-text-utils": "^6.0.1",
     "gql.tada": "^1.11.4",

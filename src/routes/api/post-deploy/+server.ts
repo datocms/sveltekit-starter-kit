@@ -95,7 +95,7 @@ export const POST: RequestHandler = async ({ request }) => {
   const baseUrl = body.frontendUrl as string;
 
   try {
-    if (!(await ensureSameProject(client, privateEnv.PRIVATE_DATOCMS_CMA_TOKEN))) {
+    if (!(await ensureSameProject(client, privateEnv.PRIVATE_DATOCMS_READONLY_API_TOKEN))) {
       return invalidRequestResponse('Invalid token', 401);
     }
 
