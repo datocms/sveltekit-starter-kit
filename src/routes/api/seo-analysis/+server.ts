@@ -54,7 +54,7 @@ export const GET: RequestHandler = async ({ url, request }) => {
     }
 
     const client = buildClient({
-      apiToken: privateEnv.PRIVATE_DATOCMS_CMA_TOKEN,
+      apiToken: privateEnv.PRIVATE_DATOCMS_READONLY_API_TOKEN,
       environment: sandboxEnvironmentId,
     });
 

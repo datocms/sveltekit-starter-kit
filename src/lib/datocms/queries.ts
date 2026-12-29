@@ -7,27 +7,19 @@ import type { TadaDocumentNode } from 'gql.tada';
 import { print } from 'graphql';
 
 /**
- * Returns options required to initialize real-time subscriptions to draft content using
- * the `querySubscription` store.
+ * Returns the options of a request to DatoCMS: drafts if the visitor is in Draft
+ * Mode, published content otherwise.
  *
- * Pages and layouts can use this function in their `load` server functions.
- *
- * Read more: https://github.com/datocms/datocms-svelte/tree/main/src/lib/stores/querySubscription
+ * The result contains the API token, so do not return it from a `load` function:
+ * SvelteKit sends the result of `load` to the browser.
  */
-export async function generateRealtimeSubscription<Result, Variables>(
-  event: RequestEvent,
-  query: TadaDocumentNode<Result, Variables>,
-  variables?: Variables,
-): Promise<QuerySubscriptionOptions<Result, Variables>> {
+export function buildRequestOptions(event: RequestEvent) {
   const draftModeEnabled = isDraftModeEnabled(event);
 
-  const data = await executeQuery(query, {
-    variables,
+  return {
+    token: privateEnv.PRIVATE_DATOCMS_READONLY_API_TOKEN,
     includeDrafts: draftModeEnabled,
     excludeInvalid: true,
-    token: draftModeEnabled
-      ? privateEnv.PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : privateEnv.PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
     /*
      * Enable content-link for draft content only. This embeds stega-encoded
      * metadata in text fields, which the @datocms/content-link package uses
@@ -40,30 +32,42 @@ export async function generateRealtimeSubscription<Result, Variables>(
      *
      * Only enabled for draft content to avoid the overhead in production.
      */
-    contentLink: draftModeEnabled ? 'v1' : undefined,
+    contentLink: draftModeEnabled ? ('v1' as const) : undefined,
     baseEditingUrl: draftModeEnabled ? privateEnv.PRIVATE_DATOCMS_BASE_EDITING_URL : undefined,
-  });
+  };
+}
+
+/**
+ * Returns options required to initialize real-time subscriptions to draft content using
+ * the `querySubscription` store.
+ *
+ * Pages and layouts can use this function in their `load` server functions.
+ *
+ * Read more: https://github.com/datocms/datocms-svelte/tree/main/src/lib/stores/querySubscription
+ */
+export async function generateRealtimeSubscription<Result, Variables>(
+  event: RequestEvent,
+  query: TadaDocumentNode<Result, Variables>,
+  variables?: Variables,
+): Promise<QuerySubscriptionOptions<Result, Variables>> {
+  const data = await executeQuery(query, { variables, ...buildRequestOptions(event) });
 
   // If Draft Mode is not active, there is no need to activate the
   // subscriptions: we simply return the data
-  if (!draftModeEnabled) {
+  if (!isDraftModeEnabled(event)) {
     return {
       enabled: false,
       initialData: data,
     };
   }
 
-  // Enable the subscription, passing all the necessary options to the client,
-  // including the DatoCMS API token required to execute requests in draft mode
+  // Enable the subscription. The browser sends the query and its variables to
+  // the /api/realtime-subscriptions route, which sets all the other options
   return {
     enabled: true,
     query: print(query),
     variables,
     initialData: data,
-    token: privateEnv.PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN,
-    includeDrafts: true,
-    excludeInvalid: true,
-    contentLink: 'v1',
-    baseEditingUrl: privateEnv.PRIVATE_DATOCMS_BASE_EDITING_URL,
+    channelCreationUrl: '/api/realtime-subscriptions',
   };
 }

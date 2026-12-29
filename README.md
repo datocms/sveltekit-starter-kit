@@ -50,11 +50,9 @@ cp .env.local.example .env.local
 
 In your DatoCMS' project, go to the **Settings** menu at the top and click **API tokens**.
 
-Copy the values of the following tokens into the specified environment variable:
+Then set the following environment variables:
 
-- `PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`: CDA Only (Published)
-- `PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN`: CDA Only (Draft)
-- `PRIVATE_DATOCMS_CMA_TOKEN`: CMA Only (Read)
+- `PRIVATE_DATOCMS_READONLY_API_TOKEN`: The value of the **Content read-only** token.
 - `PRIVATE_DATOCMS_BASE_EDITING_URL`: Your DatoCMS project URL (e.g., `https://your-project.admin.datocms.com`). This enables click-to-edit overlays that link content directly to the DatoCMS editor.
 
 Then set both `PRIVATE_SECRET_API_TOKEN` and `PRIVATE_SIGNED_COOKIE_JWT_SECRET` by generating two different secure strings (you can use `openssl rand -hex 32` or any other cryptographically-secure random string generator):
@@ -72,6 +70,16 @@ npm run dev
 ```
 
 Your website should be up and running on [http://localhost:5173](http://localhost:5173)!
+
+## The DatoCMS API token
+
+The project uses a single DatoCMS API token, `PRIVATE_DATOCMS_READONLY_API_TOKEN`. It reads published content, drafts, and the Content Management API, so it stays on the server and never reaches a browser.
+
+The server also decides which content to show: drafts when Draft Mode is on, published content otherwise.
+
+In Draft Mode, pages get [real-time updates](https://www.datocms.com/docs/real-time-updates-api/api-reference). The browser sends its GraphQL query to [`/api/realtime-subscriptions`](src/routes/api/realtime-subscriptions/+server.ts), a route of this project. The route adds the token, and returns the URL of a channel that the browser opens with no token.
+
+The route is public and accepts any query, so anyone can use it to read the published content of your project. It returns drafts only to people in Draft Mode.
 
 ## Click-to-edit overlays
 
@@ -100,7 +108,7 @@ This bidirectional communication is established automatically when your preview 
 
 The implementation consists of three parts:
 
-1. **Data fetching** (`src/lib/datocms/queries.ts:43`): When fetching draft content, the `contentLink: 'v1'` option embeds stega-encoded metadata into text fields
+1. **Data fetching** (`src/lib/datocms/queries.ts:35`): When fetching draft content, the `contentLink: 'v1'` option embeds stega-encoded metadata into text fields
 2. **ContentLink component** (`src/lib/components/ContentLink/index.svelte`): Creates interactive overlays and handles the Web Previews plugin integration
 3. **Layout integration** (`src/routes/+layout.svelte:40`): The ContentLink component is rendered only in draft mode
 
@@ -189,9 +197,9 @@ const { data: publishedItem } = await client.items.rawFind<AnyModel>(item.id, {
 
 Some details worth knowing:
 
-- The request uses the `PRIVATE_DATOCMS_CMA_TOKEN` token (CMA Only (Read)) and the environment the plugin is running in (`environmentId`), so it works in sandbox environments too.
+- The request uses the `PRIVATE_DATOCMS_READONLY_API_TOKEN` token and the environment the plugin is running in (`environmentId`), so it works in sandbox environments too.
 - `draft` and `published` records don't trigger it: either there's no published version, or it matches the current one.
-- If the request fails (for example, because `PRIVATE_DATOCMS_CMA_TOKEN` isn't set), the error is logged and the **Published version** link falls back to the current URL. You still get both links, but the published one may 404 if the slug changed.
+- If the request fails (for example, because `PRIVATE_DATOCMS_READONLY_API_TOKEN` isn't set), the error is logged and the **Published version** link falls back to the current URL. You still get both links, but the published one may 404 if the slug changed.
 - Both links go through `recordToWebsiteRoute()` in [`src/lib/datocms/recordInfo.ts`](src/lib/datocms/recordInfo.ts). When you add a model there, its preview links handle the `updated` case without further changes.
 
 ## <!--datocms-autoinclude-footer start-->

@@ -6,17 +6,9 @@
   "deploymentType": "static",
   "buildCommand": "npm run build",
   "environmentVariables": {
-    "PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN": {
+    "PRIVATE_DATOCMS_READONLY_API_TOKEN": {
       "type": "datocmsAccessToken",
-      "tokenName": "CDA Only (Published)"
-    },
-    "PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN": {
-      "type": "datocmsAccessToken",
-      "tokenName": "CDA Only (Draft)"
-    },
-    "PRIVATE_DATOCMS_CMA_TOKEN": {
-      "type": "datocmsAccessToken",
-      "tokenName": "CMA Only (Read)"
+      "tokenName": "Content read-only"
     },
     "PRIVATE_DATOCMS_BASE_EDITING_URL": {
       "type": "datocmsProjectUrl"
